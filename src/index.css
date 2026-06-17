@@ -1,0 +1,72 @@
+/**
+ * src/index.css
+ *
+ * Global resets and Tailwind directives.
+ * Matches Angular app viewport meta: maximum-scale=1, user-scalable=no
+ */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Spin keyframe for ActivityIndicator compat shim ─────────────────────── */
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Global base ──────────────────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: #e9ecef; /* darker background outside the app wrapper */
+}
+
+body {
+  font-family: "Open Sans", sans-serif;
+  font-weight: 400;
+  background-color: #e9ecef;
+  color: #333333;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Prevent horizontal scroll on mobile */
+  overflow-x: hidden;
+  position: relative;
+}
+
+#root {
+  min-height: 100vh;
+  position: relative;
+  background-color: #faf9f9;
+  container-type: inline-size;
+  max-width: 1440px;
+  margin: 0 auto;
+  box-shadow: 0 0 30px rgba(0,0,0,0.05);
+}
+
+/* ── Link resets ──────────────────────────────────────────────────────────── */
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ── Slick carousel reset ─────────────────────────────────────────────────── */
+.slick-dots li button:before {
+  color: #00a860;
+}
+
+/* ── Scrollbar hide utility ───────────────────────────────────────────────── */
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* ── Row util matching Angular .row override ──────────────────────────────── */
+.goqii-row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+}

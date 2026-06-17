@@ -1,0 +1,533 @@
+/**
+ * src/screens/landing/landing.css
+ *
+ * All landing screen styles ported 1:1 from Angular inline CSS in dom.html.
+ * Uses CSS custom properties wired to design tokens.
+ * No hardcoded values — all pulled from dom.html analysis.
+ */
+
+/* ── CSS Custom Properties ────────────────────────────────────────────────── */
+:root {
+  --color-green:          #00a860;
+  --color-green-active:   #34a853;
+  --color-navy:           #1f3351;
+  --color-dark:           #333333;
+  --color-charcoal:       #4f5a6a;
+  --color-muted:          #767676;
+  --color-light-grey:     #a6adb7;
+  --color-bg:             #faf9f9;
+  --color-bg-grey:        #f3f3f3;
+  --color-bg-chip:        #e9ecef;
+  --color-border:         #cfd8dc;
+  --color-white:          #ffffff;
+  --color-yellow:         #fbc525;
+  --color-cash:           #ffe65b;
+  --color-gold:           #d98f04;
+  --color-brown:          #974109;
+  --color-green-pass:     #80d28d;
+  --color-calendar-active:#69a1ff;
+  --color-disabled:       #d8dadd;
+
+  --radius-card:   10px;
+  --radius-btn:    20px;
+  --radius-section:20px;
+  --radius-badge:  50px;
+
+  --shadow-card: 0 2px 9px 5px rgba(14, 14, 14, 0.03);
+
+  --font-opensans: "Open Sans", sans-serif;
+}
+
+/* ── Wrapper ───────────────────────────────────────────────────────────────── */
+.wrapper {
+  display: block;
+  width: 100%;
+}
+
+/* ── Typography helpers ────────────────────────────────────────────────────── */
+.opensans-400 { font-family: var(--font-opensans); font-weight: 400; }
+.opensans-600 { font-family: var(--font-opensans); font-weight: 600; }
+.font11       { font-size: 11px; }
+.font-small   { font-size: 2.3cqi; }
+.white        { color: var(--color-white); }
+.small-font   { font-size: 3.2cqi; }
+.line-8       { line-height: 0.8; }
+
+/* ── Navigation ────────────────────────────────────────────────────────────── */
+.navigation {
+  position: fixed;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-white);
+  width: 100%;
+  max-width: 1440px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.navbar-nav    { width: 100%; }
+.border-bottom { border-bottom: 0.5px solid var(--color-border); }
+
+nav ul { margin: 0; padding: 0; list-style: none; }
+
+nav li.nav-item {
+  width: auto;
+  text-align: left;
+  margin: 0 13px;
+  display: inline-block;
+}
+
+nav a {
+  display: block;
+  padding: 6px 12px 0;
+  text-decoration: none;
+  font-family: var(--font-opensans);
+  color: rgba(51, 51, 51, 0.7);
+  font-size: 3.4cqi;
+  font-weight: 600;
+}
+
+nav a.nav-link { padding: 0.2rem; }
+
+nav a.active {
+  border-bottom: 2px solid var(--color-green-active);
+  color: var(--color-dark);
+}
+
+/* ── Card menu (horizontal scroll nav) ────────────────────────────────────── */
+.card-menu {
+  display: inline-block;
+  text-decoration: none;
+  font-family: var(--font-opensans);
+  color: rgba(51, 51, 51, 0.7);
+  font-size: 3.4cqi;
+  font-weight: 600;
+  cursor: pointer;
+}
+.card-menu a       { color: var(--color-dark); }
+.card-menu a.active {
+  border-bottom: 2px solid var(--color-green-active);
+  color: var(--color-dark);
+}
+
+.scrolling-wrapper {
+  overflow-x: scroll;
+  overflow-y: hidden;
+  white-space: nowrap;
+}
+
+/* ── Logo ──────────────────────────────────────────────────────────────────── */
+.logo img { width: 100px; }
+
+/* ── Banner ────────────────────────────────────────────────────────────────── */
+section.banner {
+  background: linear-gradient(45deg, #fc6076, #fc6a71 10%, #feb645 90%);
+  width: 100%;
+}
+
+section.banner .banner-wrapper {
+  position: relative;
+  width: 100%;
+  min-height: 250px;
+  height: clamp(250px, 40vw, 400px);
+}
+
+section.banner .banner-wrapper .banner-inner {
+  position: absolute;
+  right: 0;
+  top: 20px;
+  z-index: 1;
+}
+
+section.banner .banner-wrapper .banner-text {
+  z-index: 2;
+  position: absolute;
+}
+
+section.banner .banner-inner img { width: 100%; }
+
+.banner-inner img { width: 100%; max-width: 160px; }
+
+section.banner h2 {
+  color: var(--color-white);
+  text-transform: uppercase;
+  font-size: 5.5cqi;
+}
+
+.banner-text .head {
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--color-white);
+  text-transform: uppercase;
+}
+.banner-text .head span { font-weight: 700; }
+
+.banner-text .feature-title {
+  color: var(--color-white);
+  font-size: 3.5cqi;
+  text-align: left;
+  font-weight: 600;
+}
+
+.banner-text .feature-description {
+  color: #e7eef8;
+  font-size: 3cqi;
+  text-align: left;
+  font-weight: 400;
+}
+
+/* ── Content section (white card overlapping banner) ─────────────────────── */
+section.content {
+  border-radius: var(--radius-section);
+  background-color: var(--color-bg);
+  position: relative;
+  width: 100%;
+  margin-top: -3rem;
+  z-index: 5;
+}
+
+/* ── Feature text helpers ──────────────────────────────────────────────────── */
+.feature-title {
+  font-family: var(--font-opensans);
+  font-weight: 700;
+  color: var(--color-dark);
+  font-size: 3.8cqi;
+  text-align: left;
+}
+
+.feature-description {
+  color: grey;
+  font-size: 2.8cqi !important;
+  text-align: left !important;
+}
+
+.feature-datetime {
+  color: var(--color-charcoal);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+.feature-datetime.white { color: var(--color-white); }
+
+.feature-duration {
+  color: var(--color-charcoal);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  display: flex;
+  align-items: center;
+}
+.feature-duration.white { color: var(--color-white); }
+
+.feature-level { font-size: 12px; color: var(--color-muted); }
+
+.fa-circle { font-size: 4px; }
+
+/* ── Proclass cards ────────────────────────────────────────────────────────── */
+.proclass .feature-title {
+  font-family: var(--font-opensans);
+  font-weight: 600;
+  color: var(--color-navy);
+  font-size: 3.6cqi;
+  text-align: left;
+}
+
+.view-all-proclass .feature-title {
+  font-family: var(--font-opensans);
+  font-weight: 700;
+  color: var(--color-dark);
+  font-size: 3.8cqi;
+  text-align: left;
+}
+
+.proclass-card.type1 {
+  background: #f9f9f9 url(https://appcdn.goqii.com/storeimg/62736_1598521139.png);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.proclass-card.type1,
+.proclass-card.type2 {
+  width: clamp(160px, 35vw, 240px);
+  aspect-ratio: 17 / 20;
+  text-align: left;
+  position: relative;
+}
+
+.proclass-card.type2 {
+  background: #f9f9f9 url(https://appcdn.goqii.com/storeimg/14511_1598522468.png);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
+
+.pro-content { position: absolute; top: 16px; left: 10%; right: 5%; }
+
+.proclass-card .title1 { color: var(--color-navy); font-weight: 700; font-size: 3.1cqi; }
+.proclass-card .title2,
+.proclass-card .title3 { color: var(--color-dark); font-weight: 600; font-size: 3cqi; }
+
+/* ── Proclass detail cards ─────────────────────────────────────────────────── */
+.proclass-detail .feature-title {
+  color: var(--color-dark);
+  font-size: 3.5cqi;
+  text-align: left;
+  font-weight: 600;
+}
+
+.proclass-detail.feature-title.white {
+  color: var(--color-white);
+  font-size: 14px;
+  text-align: left;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.proclass-detail .proclasses {
+  background-color: transparent;
+  border-radius: var(--radius-card);
+  height: 200px;
+}
+
+.proclass-detail .proclasses.selected { background-color: #eee; }
+
+.proclass-detail .proclasses.white {
+  background-color: var(--color-white);
+  background-size: cover;
+  background-position: top;
+}
+
+/* ── Buttons ───────────────────────────────────────────────────────────────── */
+.btn-green {
+  padding: 2px 10px;
+  font-size: 14px;
+  height: auto;
+  font-weight: 700;
+  color: #fffefe;
+  background-color: var(--color-green);
+  width: auto;
+  border: none;
+  border-radius: var(--radius-btn);
+  cursor: pointer;
+  font-family: var(--font-opensans);
+}
+
+.proclass-detail .proclasses .btn-green {
+  padding: 2px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #fffefe;
+  background-color: var(--color-green);
+  width: 85px;
+  border-radius: 21px;
+}
+
+.proclass-detail .proclasses.selected .btn-green {
+  padding: 2px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--color-muted);
+  background-color: var(--color-disabled);
+}
+
+.book-btn     { height: 25px !important; }
+.book-btn-div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding-bottom: 0.5rem;
+}
+.greenbtn.btn-width { width: 65px; }
+
+/* ── GOQii Cash badge ──────────────────────────────────────────────────────── */
+.goqii-cash {
+  position: relative;
+  width: 30px;
+  height: 12px;
+  border-radius: var(--radius-badge);
+  background-color: var(--color-cash);
+  color: #000;
+  font-size: 8px;
+  bottom: 19%;
+  right: -64%;
+  text-align: center;
+}
+
+/* ── Back shadow overlay ──────────────────────────────────────────────────── */
+.back-shadow {
+  background-image: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.89));
+  width: 100%;
+  border-radius: var(--radius-card);
+  padding-bottom: 0.5rem;
+}
+
+/* ── Pass cards ────────────────────────────────────────────────────────────── */
+.pass {
+  border-radius: var(--radius-card);
+  width: clamp(200px, 45vw, 350px);
+  margin: 0;
+  background-color: var(--color-white);
+  box-shadow: var(--shadow-card);
+}
+
+@media (min-width: 400px) { .pass { margin: 0 auto; } }
+@media (max-width: 399px) { .pass { margin: 0 auto; } }
+
+.passclass .class-title {
+  color: var(--color-navy);
+  font-size: 3.7cqi;
+  text-align: left;
+  font-weight: 600;
+}
+
+.white-section { width: 100%; }
+.white-section .text1 {
+  font-size: 15px;
+  color: var(--color-dark) !important;
+  font-family: var(--font-opensans);
+  font-weight: 600;
+}
+.white-section .text2 {
+  border-radius: var(--radius-card);
+  background-color: var(--color-bg-chip);
+  margin: 0 20px;
+  text-transform: uppercase;
+  font-size: 3cqi;
+  color: var(--color-navy);
+  padding: 3px;
+  font-family: var(--font-opensans);
+  font-weight: 600;
+}
+.white-section .text3 { color: var(--color-dark); font-size: 12px; font-weight: 600; }
+.white-section .text4 { color: var(--color-muted); font-size: 13px; font-weight: 400; }
+
+.bottom-section {
+  height: 82px;
+  border-radius: var(--radius-card);
+  background-color: var(--color-charcoal);
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  color: var(--color-white);
+  width: 100%;
+}
+
+.bottom-section .grey-text { color: var(--color-light-grey); font-size: 3.2cqi; }
+.bottom-text2              { font-size: 3cqi; }
+
+/* Pass theme color variants */
+.pass.green  .bottom-section { background-color: var(--color-green-pass); }
+.pass.brown  .bottom-section { background-color: var(--color-brown); }
+.pass.yellow .bottom-section { background-color: var(--color-gold); }
+.pass.grey   .bottom-section { background-color: var(--color-charcoal); }
+.pass.yellow .bottom-section .yellow-text { color: #f9d29a; font-size: 3.2cqi; }
+
+/* ── Card subscribed (current plan) ──────────────────────────────────────── */
+.card-subscribed {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  color: var(--color-white);
+  font-size: 14px;
+}
+.subscription-title { font-size: 16px; font-weight: 600; color: var(--color-white); }
+.goldcolor { background-color: var(--color-gold); }
+
+/* ── Yellow div (GOQii Cash reward) ──────────────────────────────────────── */
+.yellow-div {
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  background-color: var(--color-yellow);
+  padding: 10px;
+}
+.yellow-div .feature-title { font-size: 3.6cqi; }
+
+/* ── Calendar ──────────────────────────────────────────────────────────────── */
+.calender-section { width: 100%; background-color: var(--color-bg-grey); }
+.calender-section .active {
+  background-color: var(--color-calendar-active);
+  color: var(--color-white);
+  border-radius: 50%;
+}
+
+.table    { width: 100%; margin-bottom: 0; color: #212529; }
+.table td,
+.table th {
+  width: 14%;
+  padding: 0.5rem;
+  vertical-align: middle;
+  border-top: none;
+  text-align: center;
+}
+.table td > div,
+.table th > div {
+  height: 30px;
+  width: 30px;
+  text-align: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ── Day filter ────────────────────────────────────────────────────────────── */
+.dayfilter        { display: none; font-size: 12px; }
+.dayfilter.active {
+  display: block;
+  padding: 2px;
+  border: none;
+  background-color: inherit;
+  color: #0c0c0c;
+  box-shadow: none;
+  font-size: 12px;
+}
+.day-color  { color: var(--color-muted); font-size: 2.3cqi; }
+.day-select { font-size: 3cqi; }
+
+/* ── User profile avatars ──────────────────────────────────────────────────── */
+.profiles { width: auto; display: flex; align-items: center; justify-content: flex-start; }
+.ind-profiles { width: 25px; margin-right: 2px; }
+.ind-profiles img {
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  border: 2px solid var(--color-white);
+}
+.joining-data { font-size: 10px; white-space: nowrap; }
+
+/* ── Padding helpers ───────────────────────────────────────────────────────── */
+.pad-100 { padding: 100px 0; }
+.pad-200 { padding: 200px 0 0; }
+
+/* ── Responsive content positioning ──────────────────────────────────────── */
+@media (max-width: 576px) {
+  section.content { top: auto; margin-top: -1.5rem; }
+  section.banner .banner-wrapper { height: 300px; min-height: 300px; }
+}
+@media (max-width: 500px) { section.content { top: auto; margin-top: -1.25rem; } }
+@media (max-width: 450px) { section.content { top: auto; margin-top: -1rem; } }
+@media (max-width: 400px) {
+  section.content { top: auto; margin-top: -1rem; }
+  section.banner .banner-wrapper { height: 200px; min-height: 200px; }
+}
+
+/* ── Swiper overrides ──────────────────────────────────────────────────────── */
+.topSwiper {
+  will-change: transform !important;
+  overflow: auto !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+}
+
+/* ── Row utility ───────────────────────────────────────────────────────────── */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+}
+
+@media (max-width: 768px) { .wrapper { display: block; } }

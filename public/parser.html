@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>HAR Parser</title>
+</head>
+<body>
+  <h1>Parsing...</h1>
+  <pre id="output"></pre>
+  <script>
+    async function parse() {
+      try {
+        const response = await fetch('/fetch xhr.har');
+        const har = await response.json();
+        const entries = har.log.entries;
+        let found = false;
+        for (const e of entries) {
+          if (e.request.url.includes("fetch_all_pro_classes")) {
+            const text = e.response.content.text;
+            if (text) {
+              const data = JSON.parse(text);
+              document.getElementById('output').textContent = JSON.stringify(data.data[0], null, 2);
+              found = true;
+              break;
+            }
+          }
+        }
+        if (!found) {
+          // fallback to goqii-network.har
+          const r2 = await fetch('/goqii-network.har');
+          const h2 = await r2.json();
+          for (const e of h2.log.entries) {
+            if (e.request.url.includes("fetch_all_pro_classes")) {
+              const text = e.response.content.text;
+              if (text) {
+                const data = JSON.parse(text);
+                document.getElementById('output').textContent = JSON.stringify(data.data[0], null, 2);
+                found = true;
+                break;
+              }
+            }
+          }
+        }
+        if (!found) document.getElementById('output').textContent = "Not found in either HAR!";
+      } catch (err) {
+        document.getElementById('output').textContent = err.toString();
+      }
+    }
+    parse();
+  </script>
+</body>
+</html>

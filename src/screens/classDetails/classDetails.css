@@ -1,0 +1,250 @@
+/**
+ * src/screens/classDetails/classDetails.css
+ *
+ * ClassDetailsScreen specific styles for redesigned layout.
+ */
+
+/* ── Wrapper ────────────────────────────────────────────────────────────── */
+.cd-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f4f7fb; /* Light blue-grey background */
+  position: relative;
+  font-family: "Open Sans", sans-serif;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+.cd-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  max-width: 800px;
+  margin: 0 auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.cd-back-btn {
+  background: rgba(255, 255, 255, 0.8);
+  border: none;
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  cursor: pointer;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* ── Hero image ─────────────────────────────────────────────────────────── */
+.cd-hero {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  min-height: 360px;
+  height: clamp(360px, 50vh, 600px);
+  overflow: hidden;
+}
+
+.cd-hero-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.cd-hero-overlay {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 20px 16px 36px; /* Padding for bottom to accommodate card overlap */
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.5) 40%, transparent 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.cd-hero-title {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 4px 0;
+}
+
+.cd-hero-subtitle {
+  color: #fff;
+  font-size: 22px;
+  font-weight: 300;
+  margin: 0;
+}
+
+/* ── Content card ───────────────────────────────────────────────────────── */
+.cd-content-card {
+  background: #fff;
+  border-radius: 20px 20px 0 0;
+  margin: -24px auto 80px;
+  max-width: 800px;
+  padding: 24px 16px;
+  position: relative;
+  z-index: 2;
+  flex: 1;
+  box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
+}
+
+/* ── Stats Row ──────────────────────────────────────────────────────────── */
+.cd-stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  border-bottom: 1px solid transparent;
+}
+
+.cd-stat-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.cd-stat-item.bordered {
+  border-left: 1px solid #eaeaea;
+  border-right: 1px solid #eaeaea;
+}
+
+.cd-stat-value {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 4px;
+}
+
+.cd-stat-label {
+  font-size: 10px;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ── About section ──────────────────────────────────────────────────────── */
+.cd-section-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: #333;
+  margin: 0 0 8px 0;
+}
+
+.cd-description {
+  font-size: 13px;
+  color: #767676;
+  line-height: 1.6;
+  margin: 0 0 24px 0;
+}
+
+/* ── Invite Section ─────────────────────────────────────────────────────── */
+.cd-invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.cd-invite-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cd-social-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.cd-social-whatsapp { background-color: #25d366; }
+.cd-social-gmail { background-color: #ea4335; }
+.cd-social-twitter { background-color: #1da1f2; }
+.cd-social-facebook { background-color: #3b5998; }
+
+/* ── Sticky bottom bar ──────────────────────────────────────────────────── */
+.cd-sticky-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  background: #fff;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  max-width: 800px;
+  margin: 0 auto;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+}
+
+.cd-book-btn {
+  width: 100%;
+  max-width: 340px;
+  background: #00a860;
+  color: #fff;
+  border: none;
+  border-radius: 24px;
+  padding: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,168,96,0.3);
+}
+
+.cd-book-btn:disabled {
+  background: #a6adb7;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+/* ── Skeleton ────────────────────────────────────────────────────────────── */
+.cd-skeleton-hero {
+  width: 100%;
+  height: 360px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+.cd-skeleton-text {
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e8e8e8 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
