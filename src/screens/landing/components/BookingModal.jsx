@@ -78,7 +78,7 @@ export default function BookingModal({ classData, open, onClose, onConfirmBook, 
           width={720}
           height={490}
           decoding="async"
-          loading="lazy"
+          loading="eager"
           style={{
             width: "100%",
             height: 140,

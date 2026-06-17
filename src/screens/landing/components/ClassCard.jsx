@@ -78,7 +78,7 @@ export default function ClassCard({ classData, onBook, index }) {
         width={720}
         height={490}
         decoding="async"
-        loading={index <= 1 ? "eager" : "lazy"}
+        loading="eager"
         style={{
           width: "100%",
           height: "100%",
@@ -201,7 +201,7 @@ export default function ClassCard({ classData, onBook, index }) {
                     alt="participant"
                     width={22}
                     height={22}
-                    loading="lazy"
+                    loading="eager"
                     style={{
                       borderRadius: "50%",
                       border: "1px solid #fff",

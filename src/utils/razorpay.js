@@ -19,20 +19,36 @@ export function openRazorpayCheckout(checkoutData, { onSuccess, onFailure } = {}
     return;
   }
 
+  // Support both flat format and nested "razorpay" object from the actual API payload
+  const rzpData = checkoutData?.razorpay || {};
+  
+  const key         = rzpData.data_key         || checkoutData.razorpayKey    || checkoutData.key || "";
+  const amount      = rzpData.data_amount      || checkoutData.amount         || 0;
+  const currency    = rzpData.data_currency    || checkoutData.currency       || "INR";
+  const name        = rzpData.data_name        || checkoutData.merchantName   || checkoutData.name || "GOQii Pro";
+  const description = rzpData.data_description || checkoutData.description    || "GOQii Pro Subscription";
+  const orderId     = rzpData.data_order_id    || rzpData.razorpayOrderId     || checkoutData.orderId || checkoutData.order_id || "";
+  const image       = rzpData.data_image       || checkoutData.image          || IMAGE_MAP.PAYMENT.LOGO;
+  
+  const prefillName    = rzpData.data_username    || checkoutData.userName    || "";
+  const prefillEmail   = rzpData.data_useremail   || checkoutData.userEmail   || "";
+  const prefillContact = rzpData.data_usercontact || checkoutData.userPhone   || "";
+  const themeColor     = rzpData.data_color       || checkoutData.color       || "#00a860";
+
   const options = {
-    key:         checkoutData.razorpayKey || checkoutData.key || "",
-    amount:      checkoutData.amount,
-    currency:    checkoutData.currency || "INR",
-    name:        checkoutData.merchantName || "GOQii Pro",
-    description: checkoutData.description || "GOQii Pro Subscription",
-    order_id:    checkoutData.orderId || checkoutData.order_id || "",
-    image:       IMAGE_MAP.PAYMENT.LOGO,
+    key:         key,
+    amount:      amount,
+    currency:    currency,
+    name:        name,
+    description: description,
+    order_id:    orderId,
+    image:       image,
     prefill: {
-      name:  checkoutData.userName  || "",
-      email: checkoutData.userEmail || "",
-      contact: checkoutData.userPhone || "",
+      name:    prefillName,
+      email:   prefillEmail,
+      contact: prefillContact,
     },
-    theme: { color: "#00a860" },
+    theme: { color: themeColor },
     handler: function (response) {
       if (typeof onSuccess === "function") onSuccess(response);
     },

@@ -19,10 +19,11 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { getCheckoutPaymentDetails } from "../../netwrokmanager/playservices/paymentService";
-import { openRazorpayCheckout } from "../../utils/razorpay";
+import { openExistingPaymentCheckout } from "../../utils/paymentGateway";
 import { ctEvent, CT_EVENTS } from "../../utils/clevertap";
 import { formatINR } from "../../utils/formatters";
 import { getProPlansWeb } from "../../netwrokmanager/playservices/planService";
+import { IMAGE_MAP } from "../../data/imageMap";
 import { toast } from "react-toastify";
 import DUMMY_PLANS from "../../dummyData/plans";
 import "./payment.css";
@@ -84,25 +85,26 @@ export default function PaymentScreen() {
       .finally(() => setLoading(false));
   }, [userId, planId]);
 
-  const handlePay = useCallback(() => {
-    if (!checkoutData && !plan) return;
+  const handlePay = useCallback((provider) => {
+    if (!plan) return;
     setPaying(true);
     setError(null);
 
     try {
-      ctEvent(CT_EVENTS.BUY_NOW_CLICK, { planId, planName: plan?.planName });
+      ctEvent(CT_EVENTS.BUY_NOW_CLICK, { planId, planName: plan?.planName, paymentProvider: provider });
 
-      openRazorpayCheckout(checkoutData || { amount: (plan?.price || 0) * 100 }, {
+      openExistingPaymentCheckout(provider, checkoutData || { amount: (plan?.price || 0) * 100 }, {
         onSuccess: (response) => {
-          ctEvent(CT_EVENTS.PAYMENT_SUCCESS, { planId, ...response });
+          ctEvent(CT_EVENTS.PAYMENT_SUCCESS, { planId, ...response, paymentProvider: provider });
           setPaying(false);
-          // Navigate back to landing with success param
-          navigate(`/landing/${userId}?payment=success`);
+          toast.success("Payment successful!");
+          navigate(`/landing/${userId}?payment=success&planId=${planId}`);
         },
         onFailure: (err) => {
-          ctEvent(CT_EVENTS.PAYMENT_FAILURE, { planId, reason: err?.reason });
+          ctEvent(CT_EVENTS.PAYMENT_FAILURE, { planId, reason: err?.reason || "failed", paymentProvider: provider });
           setPaying(false);
           setError("Payment failed. Please try again.");
+          toast.error("Payment failed. Please try another method.");
         },
       });
     } catch (e) {
@@ -129,89 +131,155 @@ export default function PaymentScreen() {
   };
   const gradient = themeGradients[theme] || themeGradients.grey;
 
+  const orderNumber = checkoutData?.orderId || checkoutData?.order_id || "3-2917615337";
+  const currentDateStr = new Date().toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+
+  const planIconUrl = plan ? `/images/${planName}.png` : IMAGE_MAP.PLAN_ICONS.GENERIC_STAR;
+
   return (
     <div className="pay-wrapper">
-      {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="pay-header">
-        <button className="pay-back-btn" onClick={() => navigate(-1)}>
-          ‹ Back
-        </button>
-        <span className="pay-header-title">Checkout</span>
-        <div style={{ width: 60 }} />
-      </div>
-
-      <div className="pay-content">
-        {/* ── Plan summary card ────────────────────────────────────────── */}
-        <div className="pay-plan-card" style={{ background: gradient }}>
-          <div className="pay-plan-name">{planName}</div>
-          <div className="pay-plan-slots">
-            {planSlots} PRO {planSlots === 1 ? "CLASS" : "CLASSES"}
+      <div className="pay-container">
+        {/* Section 1: Pass Details */}
+        <div className="pay-section">
+          <div className="pay-section-title">Pro Class Pass Details</div>
+          
+          <div className="pay-pass-meta-row">
+            <span className="pay-pass-meta-date">Date: {currentDateStr}</span>
+            <span className="pay-pass-meta-order">Order#: {orderNumber}</span>
           </div>
-          <div className="pay-plan-validity">{validDays} days validity</div>
 
-          {/* Price row */}
-          <div className="pay-price-row">
-            <span className="pay-price">{formatINR(price)}</span>
-            {strikePrice && (
-              <span className="pay-strike">{formatINR(strikePrice)}</span>
-            )}
-          </div>
-        </div>
-
-        {/* ── GOQii Cash reward ────────────────────────────────────────── */}
-        {cashReward > 0 && (
-          <div className="pay-cash-card">
-            <span style={{ fontSize: 24 }}>⊙</span>
-            <div>
-              <div className="pay-cash-title">Earn {cashReward} GOQii Cash</div>
-              <div className="pay-cash-subtitle">
-                Credited after plan purchase. Use on future bookings.
+          <div className="pay-pass-details-box">
+            <div className="pay-pass-details-left">
+              <div className="pay-pass-icon-container">
+                <img
+                  src={planIconUrl}
+                  className="pay-pass-icon-img"
+                  alt="Pro Pass Icon"
+                  onError={(e) => {
+                    e.target.src = IMAGE_MAP.PLAN_ICONS.GENERIC_STAR;
+                  }}
+                />
+              </div>
+              <div className="pay-pass-text-info">
+                <div className="pay-pass-plan-name">{planName}</div>
+                <div className="pay-pass-slots-text">
+                  {planSlots} Pro Classes
+                </div>
+                <div className="pay-pass-price-text">₹{price}</div>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* ── What's included ──────────────────────────────────────────── */}
-        <div className="pay-benefits-card">
-          <div className="pay-benefits-title">What's included</div>
-          {PLAN_BENEFITS.map((benefit, i) => (
-            <div key={i} className="pay-benefit-item">
-              <span className="pay-benefit-tick">✓</span>
-              <span>{benefit}</span>
+            <div className="pay-pass-validity-text">
+              {validDays} days validity
             </div>
-          ))}
+          </div>
         </div>
 
-        {/* ── Error message ────────────────────────────────────────────── */}
-        {error && (
-          <div className="pay-error">{error}</div>
-        )}
+        <hr className="pay-divider" />
 
-        {/* ── Loading note ─────────────────────────────────────────────── */}
-        {loading && (
-          <div className="pay-loading-note">
-            Preparing secure payment…
+        {/* Section 2: Order Summary */}
+        <div className="pay-section">
+          <div className="pay-section-title">Order Summary</div>
+          <div className="pay-summary-row">
+            <span>Subtotal-1 Item:</span>
+            <span>₹{Number(price).toFixed(2)}</span>
+          </div>
+          
+          <hr className="pay-summary-divider" />
+          
+          <div className="pay-summary-total-row">
+            <span>Grand Total:</span>
+            <span>₹{Number(price).toFixed(2)}</span>
+          </div>
+        </div>
+
+        <hr className="pay-divider" />
+
+        {/* Section 3: Payment Buttons */}
+        <div className="pay-section pay-buttons-section">
+          <button
+            className="pay-method-btn"
+            onClick={() => handlePay("razorpay")}
+            disabled={loading || paying}
+          >
+            <span className="pay-btn-label">Pay Using</span>
+            <span className="pay-btn-brand-razorpay">
+              <svg className="pay-razorpay-logo" viewBox="0 0 24 24" fill="#002f6c">
+                <polygon points="0,24 12,0 24,0 12,24" />
+              </svg>
+              Razorpay
+            </span>
+          </button>
+
+          <button
+            className="pay-method-btn"
+            onClick={() => handlePay("paytm")}
+            disabled={loading || paying}
+          >
+            <span className="pay-btn-label">Pay Using</span>
+            <span className="pay-btn-brand-paytm">
+              <span className="paytm-pay">Pay</span>
+              <span className="paytm-tm">tm</span>
+            </span>
+          </button>
+        </div>
+
+        <hr className="pay-divider" />
+
+        {/* Section 4: How it Works */}
+        <div className="pay-section">
+          <div className="pay-section-title">How it Works:</div>
+          <div className="pay-how-list">
+            <div className="pay-how-item">
+              <span className="pay-how-tick">✓</span>
+              <span>Get your GOQiiPro Pass and book any class which you like.</span>
+            </div>
+            <div className="pay-how-item">
+              <span className="pay-how-tick">✓</span>
+              <span>Join Pro class from your laptop or GOQii App.</span>
+            </div>
+            <div className="pay-how-item">
+              <span className="pay-how-tick">✓</span>
+              <span>GOQii Coach will take your workout from video conferencing.</span>
+            </div>
+            <div className="pay-how-item">
+              <span className="pay-how-tick">✓</span>
+              <span>Studies have shown that there are better strength improvements with supervised training than without.</span>
+            </div>
+            <div className="pay-how-item">
+              <span className="pay-how-tick">✓</span>
+              <span>Get {cashReward || 100} GOQii Cash.</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Error message */}
+        {error && (
+          <div className="pay-section" style={{ padding: "0 20px 16px" }}>
+            <div className="pay-error">{error}</div>
           </div>
         )}
 
-        {/* Spacer for sticky bar */}
-        <div style={{ height: 90 }} />
-      </div>
+        {/* Loading / Processing State */}
+        {(loading || paying) && (
+          <div className="pay-section" style={{ padding: "0 20px 16px", textAlign: "center" }}>
+            <div className="pay-loading-note">
+              {paying ? "Processing secure transaction..." : "Preparing secure checkout..."}
+            </div>
+          </div>
+        )}
 
-      {/* ── Sticky Pay Now bar ───────────────────────────────────────────── */}
-      <div className="pay-sticky-bar">
-        <div className="pay-sticky-amount">
-          <div className="pay-sticky-label">Total</div>
-          <div className="pay-sticky-price">{formatINR(price)}</div>
+        {/* Section 5: Trust Badges */}
+        <div className="pay-badges-section">
+          <img 
+            src="https://appcdn.goqii.com/storeimg/88036_1600858806.png" 
+            alt="100% SECURE" 
+            className="pay-badges-img"
+          />
         </div>
-        <button
-          className="pay-now-btn"
-          onClick={handlePay}
-          disabled={loading || paying}
-          style={{ opacity: loading || paying ? 0.7 : 1 }}
-        >
-          {paying ? "Processing…" : loading ? "Loading…" : "Pay Now"}
-        </button>
       </div>
     </div>
   );

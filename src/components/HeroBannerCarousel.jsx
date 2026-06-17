@@ -50,8 +50,7 @@ export default function HeroBannerCarousel({ images = bannerImages }) {
                   return url;
                 })()}
                 alt={`Promotion Banner ${index + 1}`}
-                // First image loaded eagerly to prevent Layout Shift (LCP). Others lazy loaded.
-                loading={index === 0 ? "eager" : "lazy"}
+                loading="eager"
                 style={{
                   width: "100%",
                   height: "100%",

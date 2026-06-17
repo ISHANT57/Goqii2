@@ -105,7 +105,7 @@ function ClassHistoryCard({ item }) {
           width={720}
           height={490}
           decoding="async"
-          loading="lazy"
+          loading="eager"
           className="ch-card-img"
         />
       </div>

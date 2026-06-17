@@ -9,8 +9,8 @@ import React from "react";
 import { getCurrentWeek, isSameDay } from "../../../utils/dateHelpers";
 
 export default function WeekCalendar({ selectedDate, onSelectDate, classes = [] }) {
-  // Pass null for referenceDate if none selected, so it defaults to the first date in classes
-  const week = getCurrentWeek(selectedDate, classes);
+  // Always generate week starting from today (new Date()) to keep calendar range fixed
+  const week = getCurrentWeek(new Date(), classes);
 
   return (
     <div className="calender-section" style={{ padding: "4px 0 8px" }}>
@@ -30,16 +30,14 @@ export default function WeekCalendar({ selectedDate, onSelectDate, classes = [] 
               <div
                 key={label}
                 onClick={() => {
-                  if (hasClasses) {
-                    onSelectDate(date);
-                  }
+                  onSelectDate(date);
                 }}
                 style={{
                   width: "14%",
                   padding: "0.5rem 0",
                   textAlign: "center",
-                  cursor: hasClasses ? "pointer" : "default",
-                  opacity: hasClasses ? 1 : 0.5,
+                  cursor: "pointer",
+                  opacity: 1,
                 }}
               >
                 {/* Day label row */}

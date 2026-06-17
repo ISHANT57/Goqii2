@@ -49,3 +49,7 @@ export const fetchCheckoutPaymentDetails = (planId) =>
   axiosClient.get(ENDPOINTS.FETCH_CHECKOUT_PAYMENT_DETAILS, {
     params: { planId },
   });
+
+/** Book a class */
+export const bookProClass = (classId) =>
+  axiosClient.post(ENDPOINTS.BOOK_MY_PRO_CLASS, { classId });

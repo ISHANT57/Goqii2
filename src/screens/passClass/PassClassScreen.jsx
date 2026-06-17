@@ -4,15 +4,12 @@ import { getProPlansWeb } from "../../netwrokmanager/playservices/planService";
 import DUMMY_PLANS from "../../dummyData/plans";
 import PassCardFull from "./components/PassCardFull";
 import { ctEvent, CT_EVENTS } from "../../utils/clevertap";
-import PaymentCheckout from "../landing/components/PaymentCheckout";
 
 export default function PassClassScreen() {
   const { userId } = useParams();
   const navigate = useNavigate();
   const [plans, setPlans] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [payModalOpen, setPayModalOpen] = useState(false);
-  const [paymentPlan, setPaymentPlan] = useState(null);
   const [isBenefitsOpen, setIsBenefitsOpen] = useState(true);
 
   useEffect(() => {
@@ -40,12 +37,7 @@ export default function PassClassScreen() {
 
   const handleBuyNow = (plan) => {
     ctEvent(CT_EVENTS.PLAN_VIEW, { planId: plan.planId });
-    setPaymentPlan(plan);
-    setPayModalOpen(true);
-  };
-
-  const handlePaySuccess = () => {
-    navigate(`/landing/${userId}?payment=success`);
+    navigate(`/payment/${userId}/${plan.planId}`);
   };
 
   return (
@@ -125,14 +117,6 @@ export default function PassClassScreen() {
           <PassCardFull key={plan.planId} plan={plan} onBuyNow={handleBuyNow} />
         ))
       )}
-
-      {/* Payment Checkout Modal */}
-      <PaymentCheckout
-        plan={paymentPlan}
-        open={payModalOpen}
-        onClose={() => setPayModalOpen(false)}
-        onSuccess={handlePaySuccess}
-      />
     </div>
   );
 }

@@ -248,3 +248,184 @@
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* ── Booked Success Layout ─────────────────────────────────────────────── */
+.cd-booked-success-container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #e5e7eb; /* Soft mockup grey background */
+  font-family: Arial, sans-serif;
+}
+
+.cd-booked-header {
+  background-color: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  width: 100%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.cd-booked-header-content-inner {
+  max-width: 800px;
+  height: 60px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+}
+
+.cd-booked-back-btn {
+  background: none;
+  border: none;
+  font-size: 28px;
+  color: #4f5a6a;
+  cursor: pointer;
+  padding: 4px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  transition: background-color 0.2s;
+}
+
+.cd-booked-back-btn:hover {
+  background-color: #f1f5f9;
+}
+
+.cd-booked-header-logo {
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+}
+
+.cd-booked-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  text-align: center;
+  background-color: #e5e7eb;
+}
+
+.cd-booked-body-title {
+  font-size: 1.5rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 1.5rem;
+  font-family: Arial, sans-serif;
+  padding: 0 1rem;
+}
+
+@media (min-width: 640px) {
+  .cd-booked-body-title {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cd-booked-body-title {
+    font-size: 2.25rem;
+  }
+}
+
+.cd-booked-badges {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+  width: 100%;
+}
+
+.cd-booked-badge-link {
+  display: inline-block;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.cd-booked-badge-link:hover {
+  transform: scale(1.03);
+  opacity: 0.95;
+}
+
+.cd-booked-store-badge {
+  width: 100%;
+  max-width: 200px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+@media (min-width: 640px) {
+  .cd-booked-badges {
+    flex-direction: row;
+  }
+  .cd-booked-store-badge {
+    width: 10rem;
+    max-width: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .cd-booked-store-badge {
+    width: 12rem;
+  }
+}
+
+/* ── Dark footer with orange accent stripe ──────────────────────────────── */
+.footemain {
+  background-color: #282828;
+  color: #7e7e7e;
+  padding: 20px 0 12px;
+  border-top: 6px solid #ed5627; /* GOQii Orange accent stripe */
+  font-family: Arial, sans-serif;
+}
+
+.footemain a {
+  color: #7e7e7e;
+  text-decoration: none;
+  font-size: 14px;
+  transition: color 0.3s;
+}
+
+.footemain a:hover {
+  color: #ea9312; /* Golden hover color from template */
+}
+
+.footerlinks ul {
+  padding-left: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.footerlinks li {
+  display: inline-block;
+}
+
+.socials a {
+  width: 35px;
+  height: 35px;
+  display: inline-block;
+  margin: 0 5px;
+  background-color: #aaa9a9;
+  text-align: center;
+  line-height: 35px;
+  border-radius: 50%;
+  color: #282828 !important;
+  font-size: 20px;
+  transition: all .5s ease;
+}
+
+.socials a:hover {
+  background-color: #fff;
+}
+
+.copyright p {
+  color: #7e7e7e;
+  font-size: 14px;
+}
+
+

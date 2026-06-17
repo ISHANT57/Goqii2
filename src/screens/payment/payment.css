@@ -1,227 +1,289 @@
 /**
  * src/screens/payment/payment.css
+ *
+ * Styles for the unified checkout panel matching Image 2 perfectly.
  */
 
 .pay-wrapper {
   min-height: 100vh;
-  background: #f3f3f3;
-}
-
-/* ── Header ─────────────────────────────────────────────────────────────── */
-.pay-header {
-  position: fixed;
-  top: 0; left: 0; right: 0;
-  z-index: 20;
+  background-color: #f5f9fe; /* Light blue-grey background */
+  font-family: "Open Sans", sans-serif;
   display: flex;
+  justify-content: center;
   align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  background: rgba(255,255,255,0.95);
-  border-bottom: 0.5px solid #cfd8dc;
+  padding: 40px 16px;
+  box-sizing: border-box;
 }
 
-.pay-back-btn {
-  background: none;
-  border: none;
-  font-family: "Open Sans", sans-serif;
-  font-size: 16px;
-  font-weight: 600;
-  color: #00a860;
-  cursor: pointer;
-  padding: 4px 0;
-  width: 60px;
-  text-align: left;
-}
-
-.pay-header-title {
-  font-family: "Open Sans", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #333;
-}
-
-/* ── Content ────────────────────────────────────────────────────────────── */
-.pay-content {
-  padding: 60px 12px 0;
-}
-
-/* ── Plan card (gradient) ───────────────────────────────────────────────── */
-.pay-plan-card {
-  border-radius: 16px;
-  padding: 20px;
-  margin-bottom: 12px;
-  color: #fff;
-}
-
-.pay-plan-name {
-  font-family: "Open Sans", sans-serif;
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
-
-.pay-plan-slots {
-  font-family: "Open Sans", sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  background: rgba(255,255,255,0.2);
-  display: inline-block;
-  padding: 2px 12px;
-  border-radius: 20px;
-  margin-bottom: 8px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.pay-plan-validity {
-  font-family: "Open Sans", sans-serif;
-  font-size: 12px;
-  color: rgba(255,255,255,0.8);
-  margin-bottom: 12px;
-}
-
-.pay-price-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.pay-price {
-  font-family: "Open Sans", sans-serif;
-  font-size: 28px;
-  font-weight: 700;
-}
-
-.pay-strike {
-  font-family: "Open Sans", sans-serif;
-  font-size: 16px;
-  text-decoration: line-through;
-  color: rgba(255,255,255,0.6);
-}
-
-/* ── GOQii Cash card ────────────────────────────────────────────────────── */
-.pay-cash-card {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  background: #fffde7;
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 12px;
-  border-left: 3px solid #fbc525;
-}
-
-.pay-cash-title {
-  font-family: "Open Sans", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #555;
-  margin-bottom: 2px;
-}
-
-.pay-cash-subtitle {
-  font-family: "Open Sans", sans-serif;
-  font-size: 12px;
-  color: #888;
-}
-
-/* ── Benefits card ──────────────────────────────────────────────────────── */
-.pay-benefits-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 16px;
-  margin-bottom: 12px;
-}
-
-.pay-benefits-title {
-  font-family: "Open Sans", sans-serif;
-  font-size: 14px;
-  font-weight: 700;
-  color: #333;
-  margin-bottom: 12px;
-}
-
-.pay-benefit-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  font-family: "Open Sans", sans-serif;
-  font-size: 13px;
-  color: #555;
-  margin-bottom: 10px;
-  line-height: 1.4;
-}
-
-.pay-benefit-tick {
-  color: #00a860;
-  font-weight: 700;
-  font-size: 14px;
-  flex-shrink: 0;
-}
-
-/* ── Error / loading ────────────────────────────────────────────────────── */
-.pay-error {
-  background: #fdecea;
+/* ── Unified Container ─────────────────────────────────────────────────── */
+.pay-container {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
   border-radius: 8px;
-  padding: 10px 14px;
-  font-family: "Open Sans", sans-serif;
-  font-size: 13px;
-  color: #c62828;
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+/* ── Section Dividers ──────────────────────────────────────────────────── */
+.pay-divider {
+  border: none;
+  border-top: 1px solid #cbd5e1;
+  margin: 0;
+  width: 100%;
+}
+
+/* ── Standard Section ──────────────────────────────────────────────────── */
+.pay-section {
+  padding: 16px 20px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.pay-section-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+  margin-bottom: 8px;
+}
+
+/* ── Pass Details Meta ─────────────────────────────────────────────────── */
+.pay-pass-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  color: #64748b;
   margin-bottom: 12px;
 }
 
-.pay-loading-note {
-  text-align: center;
-  font-family: "Open Sans", sans-serif;
-  font-size: 12px;
-  color: #a6adb7;
-  padding: 8px 0;
+.pay-pass-meta-date {
+  font-weight: 500;
 }
 
-/* ── Sticky bottom bar ──────────────────────────────────────────────────── */
-.pay-sticky-bar {
-  position: fixed;
-  bottom: 0; left: 0; right: 0;
-  z-index: 20;
-  background: #fff;
-  border-top: 0.5px solid #cfd8dc;
-  padding: 12px 16px;
+.pay-pass-meta-order {
+  font-weight: 500;
+}
+
+/* ── Pass Details Box ──────────────────────────────────────────────────── */
+.pay-pass-details-box {
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  padding: 12px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  background-color: #ffffff;
+}
+
+.pay-pass-details-left {
+  display: flex;
+  align-items: center;
   gap: 12px;
 }
 
-.pay-sticky-label {
-  font-family: "Open Sans", sans-serif;
+.pay-pass-icon-container {
+  width: 64px;
+  height: 64px;
+  border: 1px solid #e2e8f0;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #ffffff;
+}
+
+.pay-pass-icon-img {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.pay-pass-text-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.pay-pass-plan-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.pay-pass-slots-text {
   font-size: 11px;
-  color: #a6adb7;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: #64748b;
+  margin-top: 1px;
 }
 
-.pay-sticky-price {
-  font-family: "Open Sans", sans-serif;
-  font-size: 20px;
-  font-weight: 700;
-  color: #333;
+.pay-pass-price-text {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e3a8a; /* Blue/navy colored price as in Image 2 */
+  margin-top: 2px;
 }
 
-.pay-now-btn {
-  flex: 1;
-  max-width: 200px;
-  background: #00a860;
-  color: #fff;
+.pay-pass-validity-text {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+/* ── Order Summary Rows ────────────────────────────────────────────────── */
+.pay-summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #475569;
+  margin-bottom: 8px;
+  margin-top: 4px;
+}
+
+.pay-summary-divider {
   border: none;
-  border-radius: 20px;
-  padding: 13px 20px;
-  font-family: "Open Sans", sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
+  border-top: 1px solid #e2e8f0;
+  margin: 8px 0;
 }
 
-.pay-now-btn:disabled {
-  background: #a6adb7;
+.pay-summary-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+/* ── Payment Buttons Section ───────────────────────────────────────────── */
+.pay-buttons-section {
+  align-items: center;
+  gap: 10px;
+  padding: 20px;
+}
+
+.pay-method-btn {
+  width: 220px;
+  height: 36px;
+  border-radius: 18px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+  transition: all 0.15s ease-in-out;
+  outline: none;
+}
+
+.pay-method-btn:hover {
+  background-color: #f8fafc;
+  border-color: #94a3b8;
+}
+
+.pay-method-btn:disabled {
+  opacity: 0.6;
   cursor: not-allowed;
+}
+
+.pay-btn-label {
+  font-size: 12px;
+  color: #475569;
+}
+
+/* Razorpay Brand Style */
+.pay-btn-brand-razorpay {
+  font-size: 12px;
+  font-weight: 700;
+  font-style: italic;
+  color: #0c2540;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pay-razorpay-logo {
+  width: 10px;
+  height: 10px;
+  transform: skewX(-15deg);
+}
+
+/* Paytm Brand Style */
+.pay-btn-brand-paytm {
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+
+.paytm-pay {
+  color: #002e6e;
+}
+
+.paytm-tm {
+  color: #00b9f1;
+}
+
+/* ── How it Works Section ──────────────────────────────────────────────── */
+.pay-how-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.pay-how-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #475569;
+  line-height: 1.4;
+}
+
+.pay-how-tick {
+  color: #00b274;
+  font-weight: bold;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* ── Trust Badges Section ──────────────────────────────────────────────── */
+.pay-badges-section {
+  padding: 0;
+  width: 100%;
+  overflow: hidden;
+  margin-top: -4px;
+}
+
+.pay-badges-img {
+  width: 100%;
+  display: block;
+  height: auto;
+  clip-path: inset(8px 0 0 0);
+  margin-top: -8px;
+}
+
+/* ── Error message block ────────────────────────────────────────────────── */
+.pay-error {
+  background-color: #fff5f5;
+  border: 1px solid #fed7d7;
+  color: #c53030;
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* ── Loading indicator ──────────────────────────────────────────────────── */
+.pay-loading-note {
+  font-size: 11px;
+  color: #64748b;
 }

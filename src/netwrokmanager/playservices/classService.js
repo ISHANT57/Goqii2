@@ -10,6 +10,7 @@ import {
   fetchAllProClasses,
   fetchProClassDetails,
   fetchClassJoinHistory,
+  bookProClass,
 } from "../apiservers/goqiiProServer";
 
 /** Returns array of category type objects */
@@ -39,5 +40,11 @@ export const getProClassDetails = async (classId) => {
 /** Returns user's class attendance/join history */
 export const getClassJoinHistory = async () => {
   const res = await fetchClassJoinHistory();
+  return res.data;
+};
+
+/** Book a class via POST */
+export const bookProClassService = async (classId) => {
+  const res = await bookProClass(classId);
   return res.data;
 };

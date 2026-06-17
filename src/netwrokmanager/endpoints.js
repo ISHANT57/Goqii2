@@ -26,6 +26,7 @@ const ENDPOINTS = {
   FETCH_PRO_PLANS_WEB:       `${BASE}/goqiipro/fetch_pro_plans_web`,
   // NOTE: intentional typo "payemnt" — matches live API exactly
   FETCH_CHECKOUT_PAYMENT_DETAILS: `${BASE}/goqiipro/fetch_checkout_payemnt_details`,
+  BOOK_MY_PRO_CLASS:              `${BASE}/goqiipro/book_my_pro_class`,
 };
 
 export default ENDPOINTS;

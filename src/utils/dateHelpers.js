@@ -10,46 +10,50 @@ import { WEEK_DAYS } from "./constants";
  * Each object: { label: "Mon", date: Date, dayNum: 15 }
  */
 export function getCurrentWeek(referenceDate = new Date(), classes = []) {
+  // Ensure we have a valid starting Date object at midnight local time
+  const start = referenceDate ? new Date(referenceDate) : new Date();
+  const baseMidnight = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+
+  const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const today = new Date();
+  const todayMidnight = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
   // Resolve the dateTime field from multiple fallback candidates
   const getClassDate = (cls) => {
     const dt = cls.dateTime || cls.start_time || cls.classDate || cls.date || cls.start_date;
     return dt ? new Date(dt) : null;
   };
 
-  // If classes are provided, try to find the earliest date in the data
-  if (classes && classes.length > 0 && !referenceDate) {
-    const sorted = [...classes]
-      .map(c => getClassDate(c))
-      .filter(Boolean)
-      .sort((a, b) => a - b);
-    referenceDate = sorted[0] || new Date();
-  } else if (!referenceDate) {
-    referenceDate = new Date();
-  }
+  return Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(baseMidnight);
+    d.setDate(baseMidnight.getDate() + i);
 
-  const day = referenceDate.getDay(); // 0=Sun, 1=Mon, ...
-  const diffToMonday = (day === 0 ? -6 : 1 - day);
-  const monday = new Date(referenceDate);
-  monday.setDate(referenceDate.getDate() + diffToMonday);
-
-  return WEEK_DAYS.map((label, i) => {
-    const d = new Date(monday);
-    d.setDate(monday.getDate() + i);
-    
     // Check if this specific day has classes (using multi-field fallback)
     const hasClasses = classes.length === 0 || classes.some(cls => {
       const cd = getClassDate(cls);
       return cd && isSameDay(cd, d);
     });
-    
+
     return {
-      label,
+      label: DAYS_SHORT[d.getDay()],
       date: d,
       dayNum: d.getDate(),
-      isToday: isSameDay(d, new Date()),
+      isToday: isSameDay(d, todayMidnight),
       hasClasses: hasClasses
     };
   });
+}
+
+/** Calculate milliseconds until next midnight in local timezone */
+export function getMsUntilNextMidnight() {
+  const now = new Date();
+  const nextMidnight = new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + 1,
+    0, 0, 0, 0
+  );
+  return nextMidnight.getTime() - now.getTime();
 }
 
 /** Check if two Date objects represent the same calendar day */

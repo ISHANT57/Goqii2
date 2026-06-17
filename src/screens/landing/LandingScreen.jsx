@@ -18,7 +18,7 @@
  * 4. PaymentCheckout     (overlay — on Buy Now click)
  */
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useSearchParams, useNavigate } from "react-router-dom";
 import "./landing.css";
 
 // Sub-components
@@ -33,7 +33,7 @@ import BookingModal        from "./components/BookingModal";
 import PaymentCheckout     from "./components/PaymentCheckout";
 
 // Services
-import { getAllProClasses, getProTypes, getTopProClasses }  from "../../netwrokmanager/playservices/classService";
+import { getAllProClasses, getProTypes, getTopProClasses, bookProClassService }  from "../../netwrokmanager/playservices/classService";
 import { getProPlansWeb, getMyPlan, getMySlotDetails } from "../../netwrokmanager/playservices/planService";
 
 // Dummy data fallbacks
@@ -51,9 +51,13 @@ import "react-toastify/dist/ReactToastify.css";
 import { CLASS_TYPES, TIME_FILTERS } from "../../utils/constants";
 import { ctEvent, CT_EVENTS }        from "../../utils/clevertap";
 import { isClassBooked, bookClass }  from "../../utils/bookingState";
+import { getMsUntilNextMidnight }    from "../../utils/dateHelpers";
 
 export default function LandingScreen() {
   const { userId } = useParams();
+  const navigate = useNavigate();
+
+  const [searchParams, setSearchParams] = useSearchParams();
 
   // ── Data state ─────────────────────────────────────────────────────────────
   const [classes,  setClasses]  = useState([]);
@@ -80,6 +84,23 @@ export default function LandingScreen() {
 
   // ── Content section ref for scroll ──────────────────────────────────────────
   const contentRef = useRef(null);
+
+  // ── Auto-update calendar at midnight ────────────────────────────────────────
+  useEffect(() => {
+    let timeoutId;
+    const scheduleMidnightUpdate = () => {
+      const ms = getMsUntilNextMidnight();
+      timeoutId = setTimeout(() => {
+        // Automatically select the new today's date at midnight and force re-render
+        setSelectedDate(new Date());
+        scheduleMidnightUpdate();
+      }, ms);
+    };
+    scheduleMidnightUpdate();
+    return () => {
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, []);
 
   // ── Fetch all data on mount ─────────────────────────────────────────────────
   useEffect(() => {
@@ -164,11 +185,57 @@ export default function LandingScreen() {
         }
       });
 
-    // Load slot details
     getMySlotDetails()
       .then((data) => setSlotDetails(data?.data || data?.slots || data || null))
       .catch(() => setSlotDetails(null));
   }, [userId]);
+
+  useEffect(() => {
+    const paymentStatus = searchParams.get("payment");
+    
+    if (paymentStatus === "success") {
+      toast.success("Payment successful! Plan activated.", { position: "bottom-center" });
+      
+      // Refresh myPlan & slotDetails
+      getMyPlan()
+        .then((data) => setMyPlan(data?.data || data?.plan || data || null))
+        .catch(() => {});
+      getMySlotDetails()
+        .then((data) => setSlotDetails(data?.data || data?.slots || data || null))
+        .catch(() => {});
+        
+      // Check if there was a pending booking class ID
+      const pendingClassId = sessionStorage.getItem("goqiiPendingBookClassId");
+      if (pendingClassId) {
+        toast.info("Booking pending class...", { position: "bottom-center", autoClose: 1000 });
+        bookProClassService(pendingClassId)
+          .then(() => {
+            bookClass(pendingClassId);
+            toast.success("Booking confirmed!", { position: "bottom-center" });
+            sessionStorage.removeItem("goqiiPendingBookClassId");
+            // Refresh slots again
+            getMySlotDetails()
+              .then((data) => setSlotDetails(data?.data || data?.slots || data || null))
+              .catch(() => {});
+          })
+          .catch((err) => {
+            console.error("Failed to auto book pending class after payment", err);
+            if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
+              bookClass(pendingClassId);
+              toast.success("Booking confirmed! (Demo Mode)", { position: "bottom-center" });
+              sessionStorage.removeItem("goqiiPendingBookClassId");
+            } else {
+              toast.error("Auto-booking failed. Please try booking manually.", { position: "bottom-center" });
+            }
+          });
+      }
+
+      // Clean query params so toast doesn't show again on reload
+      searchParams.delete("payment");
+      searchParams.delete("planId");
+      setSearchParams(searchParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   // ── Handlers ────────────────────────────────────────────────────────────────
   const handleSelectType = useCallback((type) => {
@@ -195,7 +262,7 @@ export default function LandingScreen() {
   }, []);
 
   const handleConfirmBook = useCallback(
-    (classData) => {
+    async (classData) => {
       // 1. Check duplicate booking
       if (isClassBooked(classData.classId)) {
         toast.info("You have already booked this class.", {
@@ -208,46 +275,50 @@ export default function LandingScreen() {
       // 2. Check slots
       const remaining = slotDetails?.remainingSlots ?? (myPlan?.isExpired === "Y" ? 0 : 1);
       if (remaining <= 0) {
-        // No slots — show payment flow
         setBookModalOpen(false);
-        if (plans.length > 0) {
-          setPaymentPlan(plans[0]);
-          setPayModalOpen(true);
-        } else if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
-          setPaymentPlan(DUMMY_PLANS[0]);
-          setPayModalOpen(true);
-        } else {
-          toast.error("No plans available to purchase");
-        }
+        const selectedPlan = plans.length > 0 ? plans[0] : DUMMY_PLANS[0];
+        sessionStorage.setItem("goqiiPendingBookClassId", classData.classId);
+        navigate(`/payment/${userId}/${selectedPlan.planId}`);
       } else {
-        // Has slots — confirm booking
-        bookClass(classData.classId);
-        toast.success("Booking confirmed!", {
-          position: "bottom-center",
-        });
         setBookModalOpen(false);
+        try {
+          toast.info("Booking class...", { position: "bottom-center", autoClose: 1000 });
+          await bookProClassService(classData.classId);
+          
+          bookClass(classData.classId);
+          toast.success("Booking confirmed!", { position: "bottom-center" });
+          
+          // Refresh slot details
+          getMySlotDetails()
+            .then((data) => setSlotDetails(data?.data || data?.slots || data || null))
+            .catch(() => {});
+        } catch (err) {
+          console.error("Booking API failed, trying fallback...", err);
+          if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
+            bookClass(classData.classId);
+            toast.success("Booking confirmed! (Demo Mode)", { position: "bottom-center" });
+          } else {
+            toast.error("Failed to book class. Please try again.", { position: "bottom-center" });
+          }
+        }
       }
     },
-    [slotDetails, myPlan, plans]
+    [slotDetails, myPlan, plans, userId, navigate]
   );
 
   const handleBuyNow = useCallback((plan) => {
     ctEvent(CT_EVENTS.PLAN_VIEW, { planId: plan.planId });
-    setPaymentPlan(plan);
-    setPayModalOpen(true);
-  }, []);
+    navigate(`/payment/${userId}/${plan.planId}`);
+  }, [userId, navigate]);
 
   const handleGetPass = useCallback(() => {
-    if (plans.length > 0) {
-      setPaymentPlan(plans[0]);
-      setPayModalOpen(true);
-    } else if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
-      setPaymentPlan(DUMMY_PLANS[0]);
-      setPayModalOpen(true);
+    const selectedPlan = plans.length > 0 ? plans[0] : (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true' ? DUMMY_PLANS[0] : null);
+    if (selectedPlan) {
+      navigate(`/payment/${userId}/${selectedPlan.planId}`);
     } else {
       toast.error("No plans available to purchase");
     }
-  }, [plans]);
+  }, [userId, plans, navigate]);
 
   const handlePaySuccess = useCallback((response) => {
     // Refresh plan data after successful payment

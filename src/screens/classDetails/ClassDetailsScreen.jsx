@@ -20,8 +20,8 @@
  */
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { getProClassDetails } from "../../netwrokmanager/playservices/classService";
-import { getMySlotDetails, getMyPlan } from "../../netwrokmanager/playservices/planService";
+import { getProClassDetails, bookProClassService } from "../../netwrokmanager/playservices/classService";
+import { getMySlotDetails, getMyPlan, getProPlansWeb } from "../../netwrokmanager/playservices/planService";
 import BookingModal from "../landing/components/BookingModal";
 import PaymentCheckout from "../landing/components/PaymentCheckout";
 import CLASS_AVAILABILITY from "../../data/classAvailability";
@@ -45,6 +45,7 @@ export default function ClassDetailsScreen() {
   const [bookModalOpen, setBookModalOpen]   = useState(false);
   const [payModalOpen, setPayModalOpen]     = useState(false);
   const [paymentPlan, setPaymentPlan]       = useState(null);
+  const [plans, setPlans]                   = useState([]);
 
   useEffect(() => {
     if (userId) sessionStorage.setItem("goqiiUserId", userId);
@@ -84,6 +85,14 @@ export default function ClassDetailsScreen() {
       })
       .finally(() => setLoading(false));
 
+    // Fetch plans
+    getProPlansWeb()
+      .then((res) => {
+        const list = res?.data || res?.plans || res || [];
+        setPlans(list);
+      })
+      .catch(() => {});
+
     // Fetch plan/slot data
     getMyPlan()
       .then((d) => setMyPlan(d?.data || d?.plan || d || (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true' ? DUMMY_MY_PLAN : null)))
@@ -107,28 +116,40 @@ export default function ClassDetailsScreen() {
     setBookModalOpen(true);
   }, [classId]);
 
-  const handleConfirmBook = useCallback(() => {
+  const handleConfirmBook = useCallback(async () => {
     const remaining = slotDetails?.remainingSlots ?? (myPlan?.isExpired === "Y" ? 0 : 1);
     if (remaining <= 0) {
       setBookModalOpen(false);
-      if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
+      if (plans && plans.length > 0) {
+        setPaymentPlan(plans[0]);
+      } else {
         setPaymentPlan(DUMMY_PLANS[0]);
-        setPayModalOpen(true);
-      } else {
-        toast.error("No plans available to purchase");
       }
+      setPayModalOpen(true);
     } else {
-      if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
-        alert(`[MOCK] Booking confirmed!\nReal POST endpoint not yet captured in HAR.`);
-        bookClass(classId); // Persist mock booking
-      } else {
-        toast.info("Booking feature unavailable without live API");
-        // We still simulate the local booking for demo/ux purposes
-        bookClass(classId);
-      }
       setBookModalOpen(false);
+      try {
+        toast.info("Booking class...", { autoClose: 1000 });
+        await bookProClassService(classId);
+        
+        bookClass(classId); // Persist mock booking
+        toast.success("Booking confirmed!");
+        
+        // Refresh slot details
+        getMySlotDetails()
+          .then((d) => setSlotDetails(d?.data || d?.slots || d || null))
+          .catch(() => {});
+      } catch (err) {
+        console.error("Booking API failed, trying fallback...", err);
+        if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
+          bookClass(classId);
+          toast.success("Booking confirmed! (Demo Mode)");
+        } else {
+          toast.error("Failed to book class. Please try again.");
+        }
+      }
     }
-  }, [slotDetails, myPlan, classId]);
+  }, [slotDetails, myPlan, classId, plans]);
 
   // ── Loading skeleton ──────────────────────────────────────────────────────
   if (loading) {
@@ -166,6 +187,104 @@ export default function ClassDetailsScreen() {
   
   // Use global source of truth instead of volatile backend strings which may cause truthiness bugs
   const isBooked = isClassBooked(classId);
+
+  if (isBooked) {
+    const handleIphoneRedirect = () => {
+      const queryStruct = '&fsn=61&fssn=0&fai=%7B%22url%22%3A%22https%3A%2F%2Fgoqiipro.goqii.com%2FclassDetails%2FOVdxMzBGMjZnWWpqWU1URmVOazZKUT09%2F' + classId + '%22%2C%22title%22%3A%22Book+Your+Pro+Class%22%2C%22type%22%3A%22videoCall%22%2C%22askpermission%22%3A%220%22%7D';
+      window.location.href = "goqiiapp://";
+      setTimeout(() => {
+        window.location.href = "https://apps.apple.com/in/app/goqii/id904934770?mt=8" + queryStruct;
+      }, 10);
+    };
+
+    const playStoreUrl = `https://play.google.com/store/apps/details?id=com.betaout.GOQii&hl=en&referrer=%26fsn%3D61%26fssn%3D0%26fai%3D%7B%22url%22%3A%22https%3A%2F%2Fgoqiipro.goqii.com%2FclassDetails%2FOVdxMzBGMjZnWWpqWU1URmVOazZKUT09%2F${classId}%22%2C%22title%22%3A%22Book+Your+Pro+Class%22%2C%22type%22%3A%22videoCall%22%2C%22askpermission%22%3A%220%22%7D`;
+
+    return (
+      <div className="cd-booked-success-container">
+        {/* Header */}
+        <header className="cd-booked-header">
+          <div className="cd-booked-header-content-inner">
+            <button className="cd-booked-back-btn" onClick={() => navigate(`/landing/${userId}`)}>
+              <i className="fa fa-angle-left" />
+            </button>
+            <div id="logo">
+              <a href="https://goqii.com/in-en">
+                <img 
+                  src="https://storecdn.goqii.com/media/store-img/goqii-logo_store.png" 
+                  alt="GOQii Logo" 
+                  className="cd-booked-header-logo"
+                />
+              </a>
+            </div>
+            <div style={{ width: 36 }} />
+          </div>
+        </header>
+
+        {/* Content */}
+        <div className="container" style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', padding: '4rem 1rem' }}>
+          <div className="header" style={{ textAlign: 'center' }}>
+            <h1 className="cd-booked-body-title">Download the GOQii app</h1>
+            <div className="cd-booked-badges">
+              <a href={playStoreUrl} target="_blank" rel="noopener noreferrer" className="cd-booked-badge-link">
+                <img 
+                  src="https://appcdn.goqii.com/storeimg/45358_1724147165.png" 
+                  alt="Get it on Google Play" 
+                  className="cd-booked-store-badge"
+                />
+              </a>
+              <img 
+                src="https://appcdn.goqii.com/storeimg/72966_1724147201.png" 
+                className="cd-booked-store-badge" 
+                style={{ cursor: "pointer" }} 
+                alt="Download on the App Store" 
+                onClick={handleIphoneRedirect}
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <footer className="footemain">
+          <div className="container-fluid" style={{ maxWidth: '1200px', margin: '0 auto', padding: '24px 16px 12px' }}>
+            <div className="row" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+              <div className="col-md-9" style={{ flex: '1 1 300px' }}>
+                <div className="footerlinks text-left">
+                  <ul className="p-l-0" style={{ listStyle: 'none', padding: 0, margin: '0 0 12px 0', display: 'flex', gap: '16px', flexWrap: 'wrap' }}>
+                    <li><a href="https://goqii.com/in-en/privacypolicy" target="_blank" rel="noopener noreferrer">Privacy Policy</a></li>
+                    <li><a href="https://goqii.com/in-en/terms" target="_blank" rel="noopener noreferrer">Terms of Use</a></li>
+                    <li><a href="https://goqii.com/startupguide" target="_blank" rel="noopener noreferrer">Startup Guide</a></li>
+                  </ul>
+                </div>
+                <div className="footerlinks text-left" style={{ marginTop: '12px' }}>
+                  <ul className="p-l-0" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                    <li style={{ fontSize: '16px', fontWeight: 'bold', color: '#fff', letterSpacing: '1px' }}>
+                      #BeTheForce
+                    </li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div className="col-md-3 text-right" style={{ flex: '0 1 300px', display: 'flex', flexDirection: 'column', alignItems: 'flex-end', justifyContent: 'center' }}>
+                <div className="footersocial text-right" style={{ marginBottom: '12px' }}>
+                  <div className="socials text-right" style={{ display: 'flex', gap: '10px' }}>
+                    <a href="https://www.facebook.com/GOQiiLife" target="_blank" rel="noopener noreferrer"><i className="fab fa-facebook"></i></a>
+                    <a href="https://twitter.com/goqii" target="_blank" rel="noopener noreferrer"><i className="fab fa-twitter"></i></a>
+                    <a href="https://instagram.com/goqiilife" target="_blank" rel="noopener noreferrer"><i className="fab fa-instagram"></i></a>
+                    <a href="https://www.youtube.com/user/GOQii" target="_blank" rel="noopener noreferrer"><i className="fab fa-youtube"></i></a>
+                  </div>
+                </div>
+                <div className="copyright text-right" style={{ color: '#7e7e7e', fontSize: '12px' }}>
+                  <p style={{ margin: 0 }}>
+                    2026 GOQii. All Rights Reserved
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </footer>
+      </div>
+    );
+  }
 
   let displayTime = timeLabel;
   if (!displayTime && dateTime) {
@@ -298,7 +417,29 @@ export default function ClassDetailsScreen() {
         plan={paymentPlan}
         open={payModalOpen}
         onClose={() => setPayModalOpen(false)}
-        onSuccess={() => {}}
+        onSuccess={() => {
+          toast.success("Payment successful! Booking class...");
+          getMyPlan()
+            .then((d) => setMyPlan(d?.data || d?.plan || d || null))
+            .catch(() => {});
+          getMySlotDetails()
+            .then((d) => setSlotDetails(d?.data || d?.slots || d || null))
+            .catch(() => {});
+          bookProClassService(classId)
+            .then(() => {
+              bookClass(classId);
+              toast.success("Booking confirmed!");
+            })
+            .catch((err) => {
+              console.error("Auto booking failed after payment", err);
+              if (process.env.REACT_APP_ENABLE_MOCK_FALLBACK === 'true') {
+                bookClass(classId);
+                toast.success("Booking confirmed! (Demo Mode)");
+              } else {
+                toast.error("Auto-booking failed. Please try booking manually.");
+              }
+            });
+        }}
         onFailure={(err) => console.error("[Payment failed]", err)}
       />
     </div>

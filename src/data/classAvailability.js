@@ -243,6 +243,49 @@ export const CLASS_AVAILABILITY = [
     joiningCount: 0,
     isBooked: false,
   },
+  // ── Monday 22nd June (day 7 offset) ─────────────────────────────────────────
+  {
+    classId: 6760,
+    title: "Anxiety Release Flow Find Your Calm",
+    coachName: "Coach Kanchan",
+    dateTime: classDateTime(7, 19, 0),   // 7:00 PM Monday
+    duration: "45 Min",
+    type: "Yoga",
+    timeOfDay: "Evening",
+    imageUrl: "https://appcdn.goqii.com/storeimg/81742_1658311888.png",
+    coachImages: [],
+    joiningCount: 0,
+    isBooked: false,
+  },
+  // ── Tuesday 23rd June (day 8 offset) ────────────────────────────────────────
+  {
+    classId: 6761,
+    title: "Sweat and Burn with High Energy Cardio Blast",
+    coachName: "Coach Shikha",
+    dateTime: classDateTime(8, 7, 30),   // 7:30 AM Tuesday
+    duration: "45 Min",
+    type: "Cardio",
+    timeOfDay: "Morning",
+    imageUrl: "https://appcdn.goqii.com/storeimg/17329_1667991343.png",
+    coachImages: [
+      "https://appcdn.goqii.com/user/usercon/rdm14438/l_84121_1758231637.jpg",
+    ],
+    joiningCount: 2,
+    isBooked: false,
+  },
+  {
+    classId: 6762,
+    title: "Belly Fat Burner Yoga Core Flow",
+    coachName: "Coach Rachana",
+    dateTime: classDateTime(8, 19, 0),   // 7:00 PM Tuesday
+    duration: "45 Min",
+    type: "Yoga",
+    timeOfDay: "Evening",
+    imageUrl: "https://appcdn.goqii.com/storeimg/7062_1667991388.jpg",
+    coachImages: [],
+    joiningCount: 0,
+    isBooked: false,
+  },
 ];
 
 export default CLASS_AVAILABILITY;
